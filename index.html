@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Landing Page</title>
+<style>
+:root{--bg:#14110f;--card:#1f1a17;--text:#f4efe9;--muted:#a89f96}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Bengali","Kohinoor Bangla",sans-serif;line-height:1.5;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{padding:28px 16px 12px;text-align:center}
+h1{font-size:clamp(1.5rem,6vw,2.4rem);line-height:1.25}
+.sub{color:var(--muted);margin-top:6px;font-size:.95rem}
+main{max-width:960px;margin:0 auto;padding:12px 16px}
+.grid{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border-radius:14px;overflow:hidden;position:relative;transition:transform .25s ease,box-shadow .25s ease;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){.card:hover{transform:scale(1.04);z-index:5;box-shadow:0 14px 34px rgba(0,0,0,.6)}.cta:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.12)}}
+.card.touch{transform:scale(1.04);z-index:5;box-shadow:0 14px 34px rgba(0,0,0,.6)}
+.cta{transition:transform .2s ease,filter .2s ease}
+@media(prefers-reduced-motion:reduce){.card,.cta{transition:none}.card:hover,.card.touch{transform:none}}
+.box{position:relative;aspect-ratio:16/9;background:#000}
+.box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.playbtn{position:absolute;inset:0;margin:auto;width:72px;height:72px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#111;font-size:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding-left:5px;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+.box.playing .playbtn{display:none}
+.title{padding:10px 14px 4px;font-size:.95rem}
+.btns{display:grid;gap:10px;padding:8px 14px 16px}
+.cta{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:1.02rem;padding:14px 10px;border-radius:12px;color:#fff;border:0;width:100%;font-family:inherit;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.cta:active{transform:scale(.98)}
+.cta:focus-visible,.playbtn:focus-visible,.x:focus-visible{outline:3px solid #fff;outline-offset:3px}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:24px 16px 32px}
+footer a{color:var(--muted);margin:0 8px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.show{display:flex}
+.pop{position:relative;background:#241e1a;border-radius:16px;max-width:380px;width:100%;padding:28px 20px 22px;text-align:center;display:grid;gap:10px}
+.pop p{font-size:1.1rem;font-weight:600}
+.pop .count{color:var(--muted);font-size:.9rem;min-height:1.2em}
+.pop .alt{background:transparent;border:2px solid var(--muted);box-shadow:none;color:var(--text)}
+.pop .x{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--muted);font-size:28px;line-height:1;padding:8px;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="pageName"></h1>
+  <p class="sub" id="pageSub"></p>
+</header>
+<main><div class="grid" id="grid"></div></main>
+<footer><div id="footerText"></div><div id="footerLinks"></div></footer>
+
+<div class="overlay" id="overlay">
+  <div class="pop" role="dialog" aria-modal="true">
+    <button class="x" id="popClose" aria-label="Close">&times;</button>
+    <p id="popMsg"></p>
+    <div class="count" id="popCount"></div>
+    <a class="cta" id="popBtn" href="#"></a>
+    <button class="cta alt" id="popResume" hidden></button>
+  </div>
+</div>
+
+<script>
+/* ==================================================================
+   ★ সেটিংস / SETTINGS — শুধু এই অংশটুকু বদলান ★
+   ================================================================== */
+
+const LANG = "en";   // "bn" = বাংলা, "en" = English (নিচের TEXT থেকে লেখা আসবে)
+
+/* ---------- লিঙ্ক (এখানে শুধু একবার বসান) ---------- */
+const SMART_LINK = "";   // আপনার স্মার্ট লিঙ্ক
+const SITE_LINK  = "https://revpulse.kesug.com/";   // আপনার ওয়েবসাইট
+
+/* ---------- কোন জায়গা কোন লিঙ্কে যাবে ----------
+   "smart" = SMART_LINK,  "site" = SITE_LINK,  অথবা সরাসরি যেকোনো পূর্ণ লিঙ্ক (https://...) */
+const CTA1_LINK = "smart";   // প্রতিটা ভিডিওর ১ম বাটন
+const CTA2_LINK = "site";    // প্রতিটা ভিডিওর ২য় বাটন
+const MID_LINK  = "smart";   // ভিডিওর মাঝের পপআপের বাটন
+const END_LINK  = "smart";   // ভিডিও শেষের পপআপের বাটন
+
+/* ---------- পপআপ চালু/বন্ধ ---------- */
+const MID_POPUP_ON = false;   // ভিডিওর মাঝখানে পপআপ (থামবে)   → বন্ধ করতে false
+const MID_AT       = 10;      // কত সেকেন্ডে মাঝের পপআপ আসবে
+const SHOW_RESUME_BTN = false; // মাঝের পপআপে "ভিডিও চালিয়ে যান" বাটন দেখাবে? true = দেখাবে, false = দেখাবে না
+const END_POPUP_ON = true;   // ভিডিও শেষে পপআপ                → বন্ধ করতে false
+const AUTO_REDIRECT = true; // শেষের পপআপে কাউন্টডাউন শেষে নিজে থেকে লিঙ্কে যাবে? (false রাখাই নিরাপদ)
+const REDIRECT_DELAY = 1;    // AUTO_REDIRECT চালু থাকলে কত সেকেন্ড
+const OPEN_NEW_TAB = true;   // লিঙ্ক নতুন ট্যাবে খুলবে (ইউজার আপনার পেজেই থাকবে)
+
+/* ---------- বাটনের রং ---------- */
+const BTN1_COLOR = "#e5383b";
+const BTN2_COLOR = "#1f9d55";
+const POP_COLOR  = "#e5383b";
+
+/* ---------- ফুটার লিঙ্ক ---------- */
+const PRIVACY_URL = "";      // প্রাইভেসি পলিসির লিঙ্ক। খালি রাখলে দেখাবে না
+const TERMS_URL   = "";      // টার্মস পেজের লিঙ্ক (ঐচ্ছিক)
+
+/* ---------- ভিডিও তালিকা ----------
+   file  : ভিডিও ফাইলের পথ (videos ফোল্ডারে রাখুন)
+   thumb : থাম্বনেইল ছবির পথ (যেমন "thumbs/t1.jpg")। খালি রাখলে ভিডিওর ফ্রেম
+   frame : thumb খালি থাকলে ভিডিওর কত সেকেন্ডের ফ্রেম দেখাবে
+   title : ভিডিওর নিচের ছোট নাম
+   নিচের গুলো ঐচ্ছিক, খালি ("" বা null) রাখলে উপরের সাধারণ সেটিং কাজ করবে:
+   btn1, btn2 : এই ভিডিওর বাটনের আলাদা লেখা
+   cta1, cta2, mid, end : এই ভিডিওর জন্য আলাদা লিঙ্ক ("smart", "site" বা পূর্ণ লিঙ্ক)
+   midAt : এই ভিডিওর মাঝের পপআপ কত সেকেন্ডে আসবে                                   */
+const VIDEOS = [
+  { file:"videos/v1.mp4", thumb:"thumbs/t1.jpg", frame:1, title:{bn:"নতুন মুভির New song",en:"New car spssd racing"}, btn1:"", btn2:"", cta1:"https://data527.click/5b8628b1894487deec46/6f19cb9d41/?placementName=default", cta2:"https://revpulse.kesug.com", mid:"https://data527.click/5b8628b1894487deec46/6f19cb9d41/?placementName=default", end:"https://data527.click/5b8628b1894487deec46/6f19cb9d41/?placementName=default", midAt:null },
+  { file:"videos/v2.mp4", thumb:"thumbs/t2.jpg", frame:1, title:{bn:"নতুন মুভির New Song",en:"Mottor bick racing"}, btn1:"", btn2:"", cta1:"https://uplcm.com/4/10872259", cta2:"https://revpulse.kesug.com", mid:"https://data527.click/5b8628b1894487deec46/6f19cb9d41/?placementName=default", end:"https://uplcm.com/4/10872259", midAt:null },
+  { file:"videos/v3.mp4", thumb:"thumbs/t3.jpg", frame:3, title:{bn:"নতুন মুভির ট্রেলার",en:"New car racing"}, btn1:"", btn2:"", cta1:"https://flexmediax.link/sl?uid=404", cta2:"https://revpulse.kesug.com", mid:"https://data527.click/5b8628b1894487deec46/ada80f4afd/?placementName=default", end:"https://flexmediax.link/sl?uid=404", midAt:null },
+  { file:"videos/v4.mp4", thumb:"thumbs/t4.jpg", frame:1, title:{bn:"নতুন মুভির নতুন গান ",en:"Mottor hill climb"}, btn1:"", btn2:"", cta1:"https://bonepa.com/d09634134cb721bea4ea/87abd760d3/?placementName=default", cta2:"https://revpulse.kesug.com", mid:"https://bonepa.com/d09634134cb721bea4ea/87abd760d3/?placementName=default", end:"https://bonepa.com/d09634134cb721bea4ea/87abd760d3/?placementName=default", midAt:null }
+];
+
+/* ---------- সব লেখা (যা লিখবেন হুবহু তাই আসবে) ---------- */
+const TEXT = {
+  bn: {
+    pageName:  "MotoPulse",
+    pageSub:   "Rev up the world, Feel the pulse",
+    btn1:      "পুরো ভিডিও দেখুন",
+    btn2:      "পুরো ভিডিও ডাউনলোড করুন",
+    midMsg:    "পুরো ভিডিও দেখতে নিচের বাটনে ক্লিক করুন",
+    midBtn:    "এখানে ক্লিক করুন",
+    resumeBtn: "ভিডিও চালিয়ে যান",
+    endMsg:    "পুরো ভিডিও দেখতে নিচের বাটনে ক্লিক করুন",
+    endBtn:    "এখানে ক্লিক করুন",
+    countdown: "পেজ খুলছে… ",
+    seconds:   " সেকেন্ড",
+    play:      "চালান",
+    footer:    "© MotoPulse",
+    privacy:   "প্রাইভেসি পলিসি",
+    terms:     "শর্তাবলী"
+  },
+  en: {
+    pageName:  "MotoPulse",
+    pageSub:   "Rev up the world, Feel the pulse",
+    btn1:      "Watch the Full Video",
+    btn2:      "Download the Full Video",
+    midMsg:    "Click the button below to watch the full video",
+    midBtn:    "Click Here",
+    resumeBtn: "Continue Video",
+    endMsg:    "Click the button below to watch the full video",
+    endBtn:    "Click Here",
+    countdown: "Opening in ",
+    seconds:   "s",
+    play:      "Play",
+    footer:    "© CinePulse",
+    privacy:   "Privacy Policy",
+    terms:     "Terms"
+  }
+};
+
+/* ==================================================================
+   এর নিচের কোড বদলানোর দরকার নেই
+   ================================================================== */
+
+const T = TEXT[LANG];
+const $ = id => document.getElementById(id);
+const R = x => x === "smart" ? SMART_LINK : x === "site" ? SITE_LINK : x;
+
+document.documentElement.lang = LANG;
+document.title = T.pageName;
+$("pageName").textContent = T.pageName;
+$("pageSub").textContent = T.pageSub;
+$("footerText").textContent = T.footer;
+const fl = $("footerLinks");
+[[PRIVACY_URL, T.privacy], [TERMS_URL, T.terms]].forEach(([u, t]) => {
+  if (!u) return;
+  const a = document.createElement("a"); a.href = u; a.textContent = t; fl.appendChild(a);
+});
+$("popBtn").style.background = POP_COLOR;
+
+/* ---------- পপআপ ---------- */
+let timer = null, current = null; // current = { vid, mode, resumeFrom }
+
+function go(url) {
+  if (OPEN_NEW_TAB) { window.open(url, "_blank", "noopener"); } else { location.href = url; }
+}
+
+function openPopup(mode, vid, url) {
+  current = { vid, mode, url };
+  $("popMsg").textContent = mode === "mid" ? T.midMsg : T.endMsg;
+  $("popBtn").textContent = mode === "mid" ? T.midBtn : T.endBtn;
+  $("popBtn").href = url;
+  $("popBtn").target = OPEN_NEW_TAB ? "_blank" : "_self";
+  $("popBtn").rel = "noopener";
+  $("popResume").textContent = T.resumeBtn;
+  $("popResume").hidden = !(mode === "mid" && SHOW_RESUME_BTN);
+  $("popCount").textContent = "";
+  $("overlay").classList.add("show");
+  clearTimeout(timer);
+  if (mode === "end" && AUTO_REDIRECT) {
+    let n = REDIRECT_DELAY;
+    const tick = () => {
+      if (!current || current.mode !== "end") return;
+      $("popCount").textContent = T.countdown + n + T.seconds;
+      if (n <= 0) { go(url); return; }
+      n--; timer = setTimeout(tick, 1000);
+    };
+    tick();
+  }
+}
+function closePopup(resume) {
+  clearTimeout(timer);
+  $("popCount").textContent = "";
+  $("overlay").classList.remove("show");
+  if (resume && current && current.mode === "mid") current.vid.play().catch(() => {});
+  else if (current && current.mode === "mid") current.vid.parentElement.classList.remove("playing");
+  current = null;
+}
+$("popClose").addEventListener("click", () => closePopup(false));
+$("popResume").addEventListener("click", () => closePopup(true));
+$("overlay").addEventListener("click", e => { if (e.target.id === "overlay") closePopup(false); });
+
+/* ---------- ভিডিও কার্ড ---------- */
+const grid = $("grid");
+VIDEOS.forEach(v => {
+  const l1 = R(v.cta1 || CTA1_LINK), l2 = R(v.cta2 || CTA2_LINK);
+  const lMid = R(v.mid || MID_LINK), lEnd = R(v.end || END_LINK);
+  const midAt = v.midAt || MID_AT;
+
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML =
+    '<div class="box"><video preload="metadata" playsinline webkit-playsinline></video>' +
+    '<button class="playbtn"></button></div>' +
+    '<div class="title"></div>' +
+    '<div class="btns"><a class="cta b1"></a><a class="cta b2"></a></div>';
+
+  card.querySelector(".title").textContent = v.title[LANG] || "";
+  card.querySelector(".playbtn").innerHTML = "&#9654;";
+  card.querySelector(".playbtn").setAttribute("aria-label", T.play);
+
+  const b1 = card.querySelector(".b1"), b2 = card.querySelector(".b2");
+  b1.textContent = v.btn1 || T.btn1; b1.href = l1; b1.style.background = BTN1_COLOR;
+  b2.textContent = v.btn2 || T.btn2; b2.href = l2; b2.style.background = BTN2_COLOR;
+  [b1, b2].forEach(b => { if (OPEN_NEW_TAB) { b.target = "_blank"; b.rel = "noopener"; } });
+
+  const box = card.querySelector(".box"), vid = card.querySelector("video");
+  let midShown = false;
+  if (v.thumb) { vid.poster = v.thumb; vid.src = v.file; }
+  else { vid.src = v.file + "#t=" + (v.frame || 0.5); }
+
+  card.querySelector(".playbtn").addEventListener("click", () => {
+    box.classList.add("playing");
+    if (vid.ended) { vid.currentTime = 0; midShown = false; }
+    vid.play().catch(() => { box.classList.remove("playing"); });
+  });
+
+  vid.addEventListener("timeupdate", () => {
+    if (MID_POPUP_ON && !midShown && !vid.paused && vid.currentTime >= midAt) {
+      midShown = true;
+      vid.pause();
+      openPopup("mid", vid, lMid);
+    }
+  });
+  vid.addEventListener("ended", () => {
+    box.classList.remove("playing");
+    midShown = false;
+    if (END_POPUP_ON) openPopup("end", vid, lEnd);
+  });
+  vid.addEventListener("error", () => box.classList.remove("playing"));
+
+  card.addEventListener("touchstart", () => card.classList.add("touch"), { passive: true });
+  ["touchend", "touchcancel"].forEach(ev => card.addEventListener(ev, () => setTimeout(() => card.classList.remove("touch"), 250), { passive: true }));
+  grid.appendChild(card);
+});
+</script>
+</body>
+</html>
