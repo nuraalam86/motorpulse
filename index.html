@@ -83,7 +83,7 @@ const MID_AT       = 10;      // কত সেকেন্ডে মাঝের
 const SHOW_RESUME_BTN = false; // মাঝের পপআপে "ভিডিও চালিয়ে যান" বাটন দেখাবে? true = দেখাবে, false = দেখাবে না
 const END_POPUP_ON = true;   // ভিডিও শেষে পপআপ                → বন্ধ করতে false
 const AUTO_REDIRECT = true; // শেষের পপআপে কাউন্টডাউন শেষে নিজে থেকে লিঙ্কে যাবে? (false রাখাই নিরাপদ)
-const REDIRECT_DELAY = 1;    // AUTO_REDIRECT চালু থাকলে কত সেকেন্ড
+const REDIRECT_DELAY = o;    // AUTO_REDIRECT চালু থাকলে কত সেকেন্ড
 const OPEN_NEW_TAB = true;   // লিঙ্ক নতুন ট্যাবে খুলবে (ইউজার আপনার পেজেই থাকবে)
 
 /* ---------- বাটনের রং ---------- */
@@ -105,9 +105,9 @@ const TERMS_URL   = "";      // টার্মস পেজের লিঙ্�
    cta1, cta2, mid, end : এই ভিডিওর জন্য আলাদা লিঙ্ক ("smart", "site" বা পূর্ণ লিঙ্ক)
    midAt : এই ভিডিওর মাঝের পপআপ কত সেকেন্ডে আসবে                                   */
 const VIDEOS = [
-  { file:"videos/v1.mp4", thumb:"thumbs/t1.jpg", frame:1, title:{bn:"নতুন মুভির New song",en:"New car spssd racing"}, btn1:"", btn2:"", cta1:"https://data527.click/5b8628b1894487deec46/6f19cb9d41/?placementName=default", cta2:"https://revpulse.kesug.com", mid:"https://data527.click/5b8628b1894487deec46/6f19cb9d41/?placementName=default", end:"https://data527.click/5b8628b1894487deec46/6f19cb9d41/?placementName=default", midAt:null },
+  { file:"videos/v1.mp4", thumb:"thumbs/t1.jpg", frame:1, title:{bn:"নতুন মুভির New song",en:"New car spssd racing"}, btn1:"", btn2:"", cta1:"https://data527.click/5b8628b1894487deec46/e28aa89d37/?placementName=default", cta2:"https://revpulse.kesug.com", mid:"https://data527.click/5b8628b1894487deec46/e28aa89d37/?placementName=default", end:"https://data527.click/5b8628b1894487deec46/e28aa89d37/?placementName=default", midAt:null },
   { file:"videos/v2.mp4", thumb:"thumbs/t2.jpg", frame:1, title:{bn:"নতুন মুভির New Song",en:"Mottor bick racing"}, btn1:"", btn2:"", cta1:"https://uplcm.com/4/10872259", cta2:"https://revpulse.kesug.com", mid:"https://data527.click/5b8628b1894487deec46/6f19cb9d41/?placementName=default", end:"https://uplcm.com/4/10872259", midAt:null },
-  { file:"videos/v3.mp4", thumb:"thumbs/t3.jpg", frame:3, title:{bn:"নতুন মুভির ট্রেলার",en:"New car racing"}, btn1:"", btn2:"", cta1:"https://flexmediax.link/sl?uid=404", cta2:"https://revpulse.kesug.com", mid:"https://data527.click/5b8628b1894487deec46/ada80f4afd/?placementName=default", end:"https://flexmediax.link/sl?uid=404", midAt:null },
+  { file:"videos/v3.mp4", thumb:"thumbs/t3.jpg", frame:1, title:{bn:"নতুন মুভির ট্রেলার",en:"New car racing"}, btn1:"", btn2:"", cta1:"https://flexmediax.link/sl?uid=404", cta2:"https://revpulse.kesug.com", mid:"https://data527.click/5b8628b1894487deec46/ada80f4afd/?placementName=default", end:"https://flexmediax.link/sl?uid=404", midAt:null },
   { file:"videos/v4.mp4", thumb:"thumbs/t4.jpg", frame:1, title:{bn:"নতুন মুভির নতুন গান ",en:"Mottor hill climb"}, btn1:"", btn2:"", cta1:"https://bonepa.com/d09634134cb721bea4ea/87abd760d3/?placementName=default", cta2:"https://revpulse.kesug.com", mid:"https://bonepa.com/d09634134cb721bea4ea/87abd760d3/?placementName=default", end:"https://bonepa.com/d09634134cb721bea4ea/87abd760d3/?placementName=default", midAt:null }
 ];
 
